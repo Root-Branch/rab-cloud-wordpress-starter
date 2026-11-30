@@ -14,5 +14,10 @@
                 "php scripts/build.php"
             ]
         }
+    },
+    "deploy": {
+        "variables": {
+            "WP_CLI_CONFIG_PATH": "/app/wp-cli.yml"
+        }
     }
 }

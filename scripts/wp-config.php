@@ -35,5 +35,7 @@ $table_prefix = 'wp_';
 define('WP_DEBUG', false);
 define('DISALLOW_FILE_MODS', true);
 
-define('ABSPATH', __DIR__ . '/');
-require ABSPATH . 'wp-settings.php';
+if (!defined('ABSPATH')) {
+    define('ABSPATH', __DIR__ . '/');
+}
+require_once ABSPATH . 'wp-settings.php';

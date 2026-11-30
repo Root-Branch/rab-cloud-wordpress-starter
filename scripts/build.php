@@ -59,6 +59,17 @@ try {
 
     $archive = tempnam(sys_get_temp_dir(), 'wordpress-') ?: throw new RuntimeException('Could not create a temporary file.');
     try {
+        $packages = $useSqlite ? 'less sqlite3' : 'less';
+        run(['sh', '-c', "apt-get update && apt-get install -y --no-install-recommends $packages && rm -rf /var/lib/apt/lists/*"]);
+
+        download('https://github.com/wp-cli/wp-cli/releases/download/v2.12.0/wp-cli-2.12.0.phar', $archive);
+        if (hash_file('sha256', $archive) !== 'ce34ddd838f7351d6759068d09793f26755463b4a4610a5a5c0a97b68220d85c') {
+            throw new RuntimeException('WP-CLI checksum mismatch.');
+        }
+        if (!copy($archive, '/usr/local/bin/wp') || !chmod('/usr/local/bin/wp', 0755)) {
+            throw new RuntimeException('Could not install WP-CLI.');
+        }
+
         download("https://wordpress.org/wordpress-$wordpressVersion.tar.gz", $archive);
         run(['tar', '-xzf', $archive]);
         if (!symlink('/data/uploads', 'wordpress/wp-content/uploads') || !copy('scripts/wp-config.php', 'wordpress/wp-config.php')) {
@@ -67,7 +78,6 @@ try {
 
         if ($useSqlite) {
             run(['install-php-extensions', 'pdo_sqlite', 'sqlite3']);
-            run(['sh', '-c', 'apt-get update && apt-get install -y --no-install-recommends sqlite3 && rm -rf /var/lib/apt/lists/*']);
             download("https://downloads.wordpress.org/plugin/sqlite-database-integration.$pluginVersion.zip", $archive);
             $zip = new ZipArchive();
             $plugins = 'wordpress/wp-content/plugins';
