@@ -21,5 +21,4 @@ else
     : "${WP_DB_PASSWORD:?Set WP_DB_PASSWORD for MySQL or MariaDB}"
 fi
 
-export PORT=${PORT:-8080}
 exec frankenphp run --config /Caddyfile --adapter caddyfile

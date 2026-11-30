@@ -1,7 +1,6 @@
 /wordpress/
 /vendor/
 /railpack-plan.json
-/.wordpress-build.*/
 .env
 .env.*
 .DS_Store

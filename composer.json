@@ -1,5 +1,5 @@
 {
-    "name": "cardamon/wordpress-railpack",
+    "name": "cardamon/wordpress-starter",
     "description": "WordPress deployment for Cardamon PaaS",
     "type": "project",
     "require": {
@@ -10,7 +10,7 @@
         "ext-zip": "*"
     },
     "scripts": {
-        "sync-railpack": "@php scripts/settings.php sync"
+        "sync-railpack": "@php scripts/build.php sync"
     },
     "extra": {
         "wordpress": {
