@@ -1,0 +1,20 @@
+{
+    "$schema": "https://schema.railpack.com",
+    "provider": "php",
+    "steps": {
+        "prepare": {
+            "inputs": [
+                {
+                    "image": "dunglas/frankenphp:1.14.0-php8.4.28-trixie"
+                }
+            ],
+            "commands": [
+                "...",
+                "apt-get update && apt-get install -y --no-install-recommends ca-certificates curl unzip && rm -rf /var/lib/apt/lists/*"
+            ]
+        },
+        "build": {
+            "commands": ["...", "sh scripts/build.sh"]
+        }
+    }
+}

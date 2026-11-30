@@ -1,0 +1,8 @@
+.git
+wordpress
+vendor
+.wordpress-build.*
+.env
+.env.*
+.DS_Store
+railpack-plan.json

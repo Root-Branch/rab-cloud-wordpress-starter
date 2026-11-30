@@ -1,0 +1,26 @@
+{
+    admin off
+    auto_https off
+    frankenphp
+}
+
+:{$PORT:8080} {
+    root * /app/wordpress
+    encode zstd gzip
+
+    route {
+        @private path /wp-config.php /wp-config-sample.php /wp-content/db.php
+        respond @private 404
+
+        @uploadsPhp path_regexp uploadsPhp (?i)^/wp-content/uploads/.*\.(php[0-9]*|phtml|phar)(/|$)
+        respond @uploadsPhp 404
+
+        handle /wp-content/uploads/* {
+            file_server
+        }
+
+        handle {
+            php_server
+        }
+    }
+}

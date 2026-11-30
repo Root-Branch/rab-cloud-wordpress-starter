@@ -1,0 +1,25 @@
+{
+    "name": "cardamon/wordpress-railpack",
+    "description": "WordPress deployment for Cardamon PaaS",
+    "type": "project",
+    "require": {
+        "php": "8.4.28",
+        "ext-gd": "*",
+        "ext-intl": "*",
+        "ext-mbstring": "*",
+        "ext-zip": "*"
+    },
+    "scripts": {
+        "sync-railpack": "@php scripts/settings.php sync"
+    },
+    "extra": {
+        "wordpress": {
+            "version": "7.1.5",
+            "frankenphp": "1.14.0",
+            "sqlite": {
+                "enabled": true,
+                "plugin-version": "3.1.3"
+            }
+        }
+    }
+}
