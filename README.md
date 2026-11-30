@@ -4,6 +4,8 @@
 
 Edit [composer.json](composer.json). Set `require.php` to an exact PHP version and choose the WordPress and FrankenPHP versions under `extra.wordpress`. SQLite is enabled by default. Set `sqlite.enabled` to `false` for MySQL or MariaDB. SQLite uses the selected `sqlite.plugin-version` (3.1.0 or newer).
 
+Set `extra.wordpress.wp-cli` to an exact release version to change WP-CLI. It defaults to `2.12.0` and takes effect on the next build.
+
 After changing PHP or FrankenPHP, run `composer sync-railpack` and commit both JSON files. The pair must have a published FrankenPHP image tag for Debian Trixie.
 
 ## Deploy

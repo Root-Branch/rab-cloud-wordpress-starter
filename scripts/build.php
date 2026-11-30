@@ -47,6 +47,7 @@ try {
         throw new RuntimeException("Expected $image and PHP $php. Run composer sync-railpack and rebuild.");
     }
     $wordpressVersion = version($wordpress, 'version', '/^\d+\.\d+(?:\.\d+)?$/D');
+    $wpCliVersion = version($wordpress + ['wp-cli' => '2.12.0'], 'wp-cli');
     $sqlite = $wordpress['sqlite'] ?? [];
     $useSqlite = $sqlite['enabled'] ?? null;
     if (!is_bool($useSqlite)) {
@@ -62,9 +63,15 @@ try {
         $packages = $useSqlite ? 'less sqlite3' : 'less';
         run(['sh', '-c', "apt-get update && apt-get install -y --no-install-recommends $packages && rm -rf /var/lib/apt/lists/*"]);
 
-        download('https://github.com/wp-cli/wp-cli/releases/download/v2.12.0/wp-cli-2.12.0.phar', $archive);
-        if (hash_file('sha256', $archive) !== 'ce34ddd838f7351d6759068d09793f26755463b4a4610a5a5c0a97b68220d85c') {
-            throw new RuntimeException('WP-CLI checksum mismatch.');
+        $wpCliUrl = "https://github.com/wp-cli/wp-cli/releases/download/v{$wpCliVersion}/wp-cli-{$wpCliVersion}.phar";
+        download("$wpCliUrl.sha256", $archive);
+        $checksum = trim(file_get_contents($archive));
+        if (!preg_match('/^[0-9a-f]{64}$/D', $checksum)) {
+            throw new RuntimeException("Invalid published checksum for WP-CLI $wpCliVersion.");
+        }
+        download($wpCliUrl, $archive);
+        if (hash_file('sha256', $archive) !== $checksum) {
+            throw new RuntimeException("WP-CLI $wpCliVersion checksum mismatch.");
         }
         if (!copy($archive, '/usr/local/bin/wp') || !chmod('/usr/local/bin/wp', 0755)) {
             throw new RuntimeException('Could not install WP-CLI.');
