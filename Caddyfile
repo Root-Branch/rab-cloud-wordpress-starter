@@ -5,7 +5,7 @@
 }
 
 :{$PORT:8080} {
-    root * /app/wordpress
+    root * {$WORDPRESS_PATH}
     encode zstd gzip
 
     route {

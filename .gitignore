@@ -1,4 +1,5 @@
 /wordpress/
+/wp-cli.yml
 /vendor/
 /railpack-plan.json
 .env

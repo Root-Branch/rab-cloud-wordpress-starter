@@ -1,5 +1,6 @@
 .git
 wordpress
+wp-cli.yml
 vendor
 .env
 .env.*

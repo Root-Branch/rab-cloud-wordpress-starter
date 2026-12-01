@@ -48,6 +48,10 @@ try {
     }
     $wordpressVersion = version($wordpress, 'version', '/^\d+\.\d+(?:\.\d+)?$/D');
     $wpCliVersion = version($wordpress + ['wp-cli' => '2.12.0'], 'wp-cli');
+    $wordpressPath = ($wordpress + ['path' => '/app/wordpress'])['path'];
+    if (!is_string($wordpressPath) || !preg_match('~^/app/[a-zA-Z0-9][a-zA-Z0-9_-]*$~D', $wordpressPath)) {
+        throw new RuntimeException('extra.wordpress.path must be a directory directly under /app, such as /app/wordpress.');
+    }
     $sqlite = $wordpress['sqlite'] ?? [];
     $useSqlite = $sqlite['enabled'] ?? null;
     if (!is_bool($useSqlite)) {
@@ -78,16 +82,23 @@ try {
         }
 
         download("https://wordpress.org/wordpress-$wordpressVersion.tar.gz", $archive);
-        run(['tar', '-xzf', $archive]);
-        if (!symlink('/data/uploads', 'wordpress/wp-content/uploads') || !copy('scripts/wp-config.php', 'wordpress/wp-config.php')) {
+        if (!mkdir($wordpressPath)) {
+            throw new RuntimeException("Could not create $wordpressPath. Choose an unused directory.");
+        }
+        run(['tar', '-xzf', $archive, '--strip-components=1', '-C', $wordpressPath]);
+        $contentPath = "$wordpressPath/wp-content";
+        if (!symlink('/data/uploads', "$contentPath/uploads") || !copy('scripts/wp-config.php', "$wordpressPath/wp-config.php")) {
             throw new RuntimeException('Could not configure WordPress.');
+        }
+        if (file_put_contents('wp-cli.yml', "path: $wordpressPath\n") === false) {
+            throw new RuntimeException('Could not configure the WP-CLI path.');
         }
 
         if ($useSqlite) {
             run(['install-php-extensions', 'pdo_sqlite', 'sqlite3']);
             download("https://downloads.wordpress.org/plugin/sqlite-database-integration.$pluginVersion.zip", $archive);
             $zip = new ZipArchive();
-            $plugins = 'wordpress/wp-content/plugins';
+            $plugins = "$contentPath/plugins";
             if ($zip->open($archive) !== true || !$zip->extractTo($plugins)) {
                 throw new RuntimeException('Could not extract SQLite Database Integration.');
             }
@@ -98,7 +109,7 @@ try {
                 throw new RuntimeException('Incomplete SQLite Database Integration archive.');
             }
             $dropIn = str_replace('{SQLITE_PLUGIN}', 'sqlite-database-integration/load.php', $dropIn);
-            if (file_put_contents('wordpress/wp-content/db.php', $dropIn) === false) {
+            if (file_put_contents("$contentPath/db.php", $dropIn) === false) {
                 throw new RuntimeException('Could not install the SQLite database drop-in.');
             }
         } else {

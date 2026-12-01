@@ -1,6 +1,8 @@
 #!/bin/sh
 set -eu
 cd /app
+read -r config_key WORDPRESS_PATH < wp-cli.yml
+export WORDPRESS_PATH
 
 WP_AUTH_SECRET=${WP_AUTH_SECRET:-}
 if [ "${#WP_AUTH_SECRET}" -lt 32 ]; then
@@ -11,7 +13,7 @@ fi
 mkdir -p /data/uploads
 test -w /data/uploads
 
-if [ -f wordpress/wp-content/db.php ]; then
+if [ -f "$WORDPRESS_PATH/wp-content/db.php" ]; then
     mkdir -p /data/database
     test -w /data/database
 else
