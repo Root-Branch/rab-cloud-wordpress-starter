@@ -2,10 +2,14 @@
 
 $usesSqlite = is_file(__DIR__ . '/wp-content/db.php');
 
-define('DB_NAME', $usesSqlite ? 'wordpress' : getenv('WP_DB_NAME'));
-define('DB_USER', $usesSqlite ? '' : getenv('WP_DB_USER'));
-define('DB_PASSWORD', $usesSqlite ? '' : getenv('WP_DB_PASSWORD'));
-define('DB_HOST', $usesSqlite ? 'localhost' : getenv('WP_DB_HOST'));
+$databaseEnv = static function (string $key) {
+    $value = getenv($key);
+    return $value !== false && $value !== '' ? $value : getenv('WP_' . $key);
+};
+define('DB_NAME', $usesSqlite ? 'wordpress' : $databaseEnv('DB_NAME'));
+define('DB_USER', $usesSqlite ? '' : $databaseEnv('DB_USER'));
+define('DB_PASSWORD', $usesSqlite ? '' : $databaseEnv('DB_PASSWORD'));
+define('DB_HOST', $usesSqlite ? 'localhost' : $databaseEnv('DB_HOST'));
 define('DB_CHARSET', 'utf8mb4');
 define('DB_COLLATE', '');
 

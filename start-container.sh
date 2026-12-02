@@ -17,10 +17,10 @@ if [ -f "$WORDPRESS_PATH/wp-content/db.php" ]; then
     mkdir -p /data/database
     test -w /data/database
 else
-    : "${WP_DB_HOST:?Set WP_DB_HOST for MySQL or MariaDB}"
-    : "${WP_DB_NAME:?Set WP_DB_NAME for MySQL or MariaDB}"
-    : "${WP_DB_USER:?Set WP_DB_USER for MySQL or MariaDB}"
-    : "${WP_DB_PASSWORD:?Set WP_DB_PASSWORD for MySQL or MariaDB}"
+    : "${DB_HOST:-${WP_DB_HOST:?Set DB_HOST for MySQL or MariaDB}}"
+    : "${DB_NAME:-${WP_DB_NAME:?Set DB_NAME for MySQL or MariaDB}}"
+    : "${DB_USER:-${WP_DB_USER:?Set DB_USER for MySQL or MariaDB}}"
+    : "${DB_PASSWORD:-${WP_DB_PASSWORD:?Set DB_PASSWORD for MySQL or MariaDB}}"
 fi
 
 exec frankenphp run --config /Caddyfile --adapter caddyfile

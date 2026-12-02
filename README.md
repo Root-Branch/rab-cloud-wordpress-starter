@@ -13,7 +13,7 @@ After changing PHP or FrankenPHP, run `composer sync-railpack` and commit both J
 ## Deploy
 
 1. Connect this repo as a Generic App using Railpack. Set the service port to `8080` and mount a persistent volume at `/data` for uploads and the SQLite database. Use one replica and a `ReadWriteOnce` volume for SQLite.
-2. Set `WP_HOME` to the public URL and set `WP_AUTH_SECRET` once using `openssl rand -hex 32`. For MySQL or MariaDB, also set `WP_DB_HOST`, `WP_DB_NAME`, `WP_DB_USER`, and `WP_DB_PASSWORD`.
+2. Set `WP_HOME` to the public URL and set `WP_AUTH_SECRET` once using `openssl rand -hex 32`. For MySQL or MariaDB, also set `DB_HOST`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD`.
 3. Deploy and open `/wp-admin/install.php`. Rebuild the image to update core, plugins, or themes. Switching databases requires a data migration.
 
 The image includes WP-CLI and `less`. In the container shell, run `wp --allow-root core version` or `wp --allow-root help`.
