@@ -20,6 +20,8 @@ After changing PHP or FrankenPHP, run `composer sync-railpack` and commit both J
 
 The image includes WP-CLI and `less`. In the container shell, run `wp --allow-root core version` or `wp --allow-root help`.
 
+V2 single-pod apps set `WP_PERSISTENT_CONTENT=1`: plugins and themes can be installed and updated in WordPress admin. Content is seeded once into `/data/wp-content` and kept across restarts and rebuilds; uploads remain in `/data/uploads`. Later image builds do not replace installed plugins or themes. WordPress core still comes from the image. HA keeps file modifications disabled.
+
 ## Build locally
 
 ```sh

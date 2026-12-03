@@ -13,6 +13,19 @@ fi
 mkdir -p /data/uploads
 test -w /data/uploads
 
+if [ "${WP_PERSISTENT_CONTENT:-0}" = "1" ]; then
+    if [ ! -d /data/wp-content ]; then
+        content_seed=$(mktemp -d /data/.wp-content.XXXXXX)
+        cp -a "$WORDPRESS_PATH/wp-content/." "$content_seed/"
+        mv "$content_seed" /data/wp-content
+    fi
+    test -w /data/wp-content
+    if [ ! -L "$WORDPRESS_PATH/wp-content" ]; then
+        rm -rf "$WORDPRESS_PATH/wp-content"
+        ln -s /data/wp-content "$WORDPRESS_PATH/wp-content"
+    fi
+fi
+
 if [ -f "$WORDPRESS_PATH/wp-content/db.php" ]; then
     mkdir -p /data/database
     test -w /data/database
