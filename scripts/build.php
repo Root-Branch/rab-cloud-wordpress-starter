@@ -61,6 +61,18 @@ try {
     if ($useSqlite && version_compare($pluginVersion, '3.1.0', '<')) {
         throw new RuntimeException('SQLite Database Integration 3.1.0 or newer is required for DB_PATH.');
     }
+    $extensions = $wordpress['php-extensions'] ?? [];
+    if (!is_array($extensions) || !array_is_list($extensions)) {
+        throw new RuntimeException('extra.wordpress.php-extensions must be a list of Packagist package names.');
+    }
+    foreach ($extensions as $extension) {
+        if (!is_string($extension) || !preg_match('~\A[a-z0-9]+(?:[_.-][a-z0-9]+)*/[a-z0-9]+(?:[_.-][a-z0-9]+)*\z~', $extension)) {
+            throw new RuntimeException('Invalid PHP extension package. Use a Packagist name such as imagick/imagick.');
+        }
+    }
+    if ($extensions !== []) {
+        run(['sh', 'scripts/install-additional-php-extensions.sh', ...array_unique($extensions)]);
+    }
 
     $archive = tempnam(sys_get_temp_dir(), 'wordpress-') ?: throw new RuntimeException('Could not create a temporary file.');
     try {

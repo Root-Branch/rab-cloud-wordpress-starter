@@ -6,6 +6,8 @@ Edit [composer.json](composer.json). Set `require.php` to an exact PHP version a
 
 Set `extra.wordpress.wp-cli` to an exact release version to change WP-CLI. It defaults to `2.12.0` and takes effect on the next build.
 
+Add PHP extension packages to `extra.wordpress.php-extensions`, for example `["imagick/imagick", "phpredis/phpredis"]`. The build uses `install-php-extensions` first, with PIE as a fallback. Extensions must support your chosen PHP version. Leave the list empty for no additional extensions.
+
 Set `extra.wordpress.path` to change where WordPress is installed inside the image. It defaults to `/app/wordpress` and must be an unused directory directly under `/app`. Rebuild to update both the web root and the WP-CLI path. Mount persistent storage at `/data`.
 
 After changing PHP or FrankenPHP, run `composer sync-railpack` and commit both JSON files. The pair must have a published FrankenPHP image tag for Debian Trixie.

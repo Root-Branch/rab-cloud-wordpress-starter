@@ -21,7 +21,8 @@
             "sqlite": {
                 "enabled": true,
                 "plugin-version": "3.1.3"
-            }
+            },
+            "php-extensions": []
         }
     }
 }
