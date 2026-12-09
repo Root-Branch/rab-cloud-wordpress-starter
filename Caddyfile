@@ -9,7 +9,8 @@
     encode zstd gzip
 
     route {
-        @private path /wp-config.php /wp-config-sample.php /wp-content/db.php
+        # WordPress is installed by start-container.sh; never expose the web installer.
+        @private path /wp-config.php /wp-config-sample.php /wp-content/db.php /wp-admin/install.php /wp-admin/setup-config.php
         respond @private 404
 
         @uploadsPhp path_regexp uploadsPhp (?i)^/wp-content/uploads/.*\.(php[0-9]*|phtml|phar)(/|$)

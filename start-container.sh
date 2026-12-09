@@ -34,6 +34,42 @@ else
     : "${DB_NAME:-${WP_DB_NAME:?Set DB_NAME for MySQL or MariaDB}}"
     : "${DB_USER:-${WP_DB_USER:?Set DB_USER for MySQL or MariaDB}}"
     : "${DB_PASSWORD:-${WP_DB_PASSWORD:?Set DB_PASSWORD for MySQL or MariaDB}}"
+
+    # MySQL may still be starting (for example a sidecar in the same pod), so
+    # wait for it before deciding whether WordPress is installed.
+    db_wait=${WP_DB_WAIT_SECONDS:-180}
+    until php -r '
+        $env = static fn ($key) => getenv($key) ?: getenv("WP_" . $key);
+        mysqli_report(MYSQLI_REPORT_OFF);
+        [$host, $port] = array_pad(explode(":", $env("DB_HOST"), 2), 2, null);
+        $db = @mysqli_connect($host, $env("DB_USER"), $env("DB_PASSWORD"), $env("DB_NAME"), $port ? (int) $port : null);
+        exit($db ? 0 : 1);
+    ' > /dev/null 2>&1; do
+        if [ "$db_wait" -le 0 ]; then
+            echo "Database did not become reachable; exiting so the container restarts." >&2
+            exit 1
+        fi
+        echo "Waiting for the database..."
+        sleep 3
+        db_wait=$((db_wait - 3))
+    done
+fi
+
+# Install WordPress before serving traffic so the public installer is never
+# reachable. Restarts and redeploys skip this once WordPress is installed.
+if ! wp core is-installed > /dev/null 2>&1; then
+    if [ -z "${WP_ADMIN_USER:-}" ] || [ -z "${WP_ADMIN_PASSWORD:-}" ] || [ -z "${WP_ADMIN_EMAIL:-}" ] || [ -z "${WP_HOME:-}" ]; then
+        echo "WordPress is not installed. Set WP_HOME, WP_ADMIN_USER, WP_ADMIN_PASSWORD and WP_ADMIN_EMAIL to install it." >&2
+        exit 1
+    fi
+    echo "Installing WordPress..."
+    wp core install \
+        --url="$WP_HOME" \
+        --title="${WP_TITLE:-WordPress}" \
+        --admin_user="$WP_ADMIN_USER" \
+        --admin_password="$WP_ADMIN_PASSWORD" \
+        --admin_email="$WP_ADMIN_EMAIL" \
+        --skip-email
 fi
 
 exec frankenphp run --config /Caddyfile --adapter caddyfile
