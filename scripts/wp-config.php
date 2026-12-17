@@ -37,11 +37,11 @@ foreach (['AUTH', 'SECURE_AUTH', 'LOGGED_IN', 'NONCE'] as $scope) {
 
 $table_prefix = 'wp_';
 define('WP_DEBUG', false);
+define('DISABLE_WP_CRON', true);
 $persistentContent = getenv('WP_PERSISTENT_CONTENT') === '1';
 define('DISALLOW_FILE_MODS', !$persistentContent);
 define('DISALLOW_FILE_EDIT', true);
 if ($persistentContent) {
-    // WP-CLI cron containers use this path without running the web entrypoint.
     define('WP_CONTENT_DIR', '/data/wp-content');
     define('FS_METHOD', 'direct');
     define('WP_AUTO_UPDATE_CORE', false);
