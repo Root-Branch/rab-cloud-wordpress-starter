@@ -22,6 +22,8 @@ The image includes WP-CLI and `less`. In the container shell, run `wp --allow-ro
 
 V2 single-pod apps set `WP_PERSISTENT_CONTENT=1`: plugins and themes can be installed and updated in WordPress admin. Content is seeded once into `/data/wp-content` and kept across restarts and rebuilds; uploads remain in `/data/uploads`. Later image builds do not replace installed plugins or themes. WordPress core still comes from the image. HA keeps file modifications disabled.
 
+Starter sites created on Rab Cloud also keep `php.ini` and the `Caddyfile` on the volume when they run as a single pod. The first start copies both to `/data/config/`; edit them there in the shell and restart the app. The copies survive restarts and rebuilds, so later changes to these two files in the image do not reach the site. Delete a copy and restart to get the image's version back. An invalid `/data/config/Caddyfile` is ignored with a log message and the image's file is used. To enable this in your own fork, set `extra.wordpress.persistent-config` to `true` and `WP_PERSISTENT_CONTENT=1`.
+
 ## Build locally
 
 ```sh

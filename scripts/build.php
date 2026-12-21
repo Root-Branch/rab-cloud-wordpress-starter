@@ -105,6 +105,10 @@ try {
         if (file_put_contents('wp-cli.yml', "path: $wordpressPath\n") === false) {
             throw new RuntimeException('Could not configure the WP-CLI path.');
         }
+        // The platform sets this for its own starter builds; start-container.sh reads the marker.
+        if (($wordpress['persistent-config'] ?? false) === true && !touch('.persistent-config')) {
+            throw new RuntimeException('Could not enable persistent configuration.');
+        }
 
         if ($useSqlite) {
             run(['install-php-extensions', 'pdo_sqlite', 'sqlite3']);

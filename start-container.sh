@@ -26,6 +26,26 @@ if [ "${WP_PERSISTENT_CONTENT:-0}" = "1" ]; then
     fi
 fi
 
+caddyfile=/Caddyfile
+if [ -f /app/.persistent-config ] && [ "${WP_PERSISTENT_CONTENT:-0}" = "1" ]; then
+    # Shell edits to these two files survive restarts and rebuilds. Delete a
+    # copy to get the image's version back on the next start.
+    mkdir -p /data/config
+    for file in php.ini Caddyfile; do
+        if [ ! -f "/data/config/$file" ]; then
+            cp "/app/$file" "/data/config/.$file.tmp"
+            mv "/data/config/.$file.tmp" "/data/config/$file"
+        fi
+    done
+    ln -sf /data/config/php.ini "${PHP_INI_DIR:-/usr/local/etc/php}/conf.d/php.ini"
+    # A broken Caddyfile would crash-loop the container and lock the shell out.
+    if frankenphp validate --config /data/config/Caddyfile --adapter caddyfile >/dev/null; then
+        caddyfile=/data/config/Caddyfile
+    else
+        echo "/data/config/Caddyfile is not valid; using the image's Caddyfile." >&2
+    fi
+fi
+
 if [ -f "$WORDPRESS_PATH/wp-content/db.php" ]; then
     mkdir -p /data/database
     test -w /data/database
@@ -72,4 +92,4 @@ if ! wp core is-installed > /dev/null 2>&1; then
         --skip-email
 fi
 
-exec frankenphp run --config /Caddyfile --adapter caddyfile
+exec frankenphp run --config "$caddyfile" --adapter caddyfile
