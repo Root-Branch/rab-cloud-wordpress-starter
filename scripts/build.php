@@ -102,7 +102,7 @@ try {
         if (!symlink('/data/uploads', "$contentPath/uploads") || !copy('scripts/wp-config.php', "$wordpressPath/wp-config.php")) {
             throw new RuntimeException('Could not configure WordPress.');
         }
-        if (file_put_contents('wp-cli.yml', "path: $wordpressPath\n") === false) {
+        if (file_put_contents('wp-cli.yml', "path: $wordpressPath\nrequire:\n  - /app/scripts/wp-cli-guard.php\n") === false) {
             throw new RuntimeException('Could not configure the WP-CLI path.');
         }
         // The platform sets this for its own starter builds; start-container.sh reads the marker.

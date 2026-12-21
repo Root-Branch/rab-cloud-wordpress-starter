@@ -24,6 +24,8 @@ V2 single-pod apps set `WP_PERSISTENT_CONTENT=1`: plugins and themes can be inst
 
 Starter sites created on Rab Cloud also keep `php.ini` and the `Caddyfile` on the volume when they run as a single pod. The first start copies both to `/data/config/`; edit them there in the shell and restart the app. The copies survive restarts and rebuilds, so later changes to these two files in the image do not reach the site. Delete a copy and restart to get the image's version back. An invalid `/data/config/Caddyfile` is ignored with a log message and the image's file is used. To enable this in your own fork, set `extra.wordpress.persistent-config` to `true` and `WP_PERSISTENT_CONTENT=1`.
 
+WordPress core always comes from the image, so it is updated by changing the version and rebuilding, never from inside the site. `mu-plugins/rab-cloud.php` removes the core update option from WordPress admin (plugins and themes can still be updated there on single-pod sites), and `scripts/wp-cli-guard.php` stops `wp core update` and `wp core download`. The image's `mu-plugins/` folder replaces `wp-content/mu-plugins`; files in the site's own `wp-content/mu-plugins` are still loaded.
+
 ## Build locally
 
 ```sh

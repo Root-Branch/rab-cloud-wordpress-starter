@@ -47,6 +47,9 @@ if ($persistentContent) {
     define('WP_AUTO_UPDATE_CORE', false);
 }
 
+// Platform plugins ship in the image so every build updates them.
+define('WPMU_PLUGIN_DIR', '/app/mu-plugins');
+
 if (!defined('ABSPATH')) {
     define('ABSPATH', __DIR__ . '/');
 }
