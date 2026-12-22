@@ -12,6 +12,9 @@ define('DB_PASSWORD', $usesSqlite ? '' : $databaseEnv('DB_PASSWORD'));
 define('DB_HOST', $usesSqlite ? 'localhost' : $databaseEnv('DB_HOST'));
 define('DB_CHARSET', 'utf8mb4');
 define('DB_COLLATE', '');
+if (!$usesSqlite && filter_var(getenv('DB_SSL'), FILTER_VALIDATE_BOOLEAN)) {
+    define('MYSQL_CLIENT_FLAGS', MYSQLI_CLIENT_SSL);
+}
 
 if ($usesSqlite) {
     define('DB_ENGINE', 'sqlite');

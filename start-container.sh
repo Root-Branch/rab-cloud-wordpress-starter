@@ -62,8 +62,9 @@ else
         $env = static fn ($key) => getenv($key) ?: getenv("WP_" . $key);
         mysqli_report(MYSQLI_REPORT_OFF);
         [$host, $port] = array_pad(explode(":", $env("DB_HOST"), 2), 2, null);
-        $db = @mysqli_connect($host, $env("DB_USER"), $env("DB_PASSWORD"), $env("DB_NAME"), $port ? (int) $port : null);
-        exit($db ? 0 : 1);
+        $flags = filter_var(getenv("DB_SSL"), FILTER_VALIDATE_BOOLEAN) ? MYSQLI_CLIENT_SSL : 0;
+        $db = mysqli_init();
+        exit(@mysqli_real_connect($db, $host, $env("DB_USER"), $env("DB_PASSWORD"), $env("DB_NAME"), $port ? (int) $port : null, null, $flags) ? 0 : 1);
     ' > /dev/null 2>&1; do
         if [ "$db_wait" -le 0 ]; then
             echo "Database did not become reachable; exiting so the container restarts." >&2
