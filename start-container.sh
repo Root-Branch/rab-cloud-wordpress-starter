@@ -36,6 +36,8 @@ if [ -f /app/.persistent-config ] && [ "${WP_PERSISTENT_CONTENT:-0}" = "1" ]; th
             cp "/app/$file" "/data/config/.$file.tmp"
             mv "/data/config/.$file.tmp" "/data/config/$file"
         fi
+        # An edit at the old path lands on the volume too.
+        ln -sf "/data/config/$file" "/app/$file"
     done
     ln -sf /data/config/php.ini "${PHP_INI_DIR:-/usr/local/etc/php}/conf.d/php.ini"
     # A broken Caddyfile would crash-loop the container and lock the shell out.
